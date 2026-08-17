@@ -1,8 +1,16 @@
 FROM golang:1.26 AS builder
 WORKDIR /work
-ARG ETH_BEACON_GENESIS_VERSION=v0.0.6
-ARG ETH_BEACON_GENESIS_SHA=3feb8e01383762b480552eb22832a6c8ca7a6448
-RUN git clone -q https://github.com/ethpandaops/eth-beacon-genesis.git \
+# PBT fork of eth-beacon-genesis. Its go.mod replaces go-ethereum with the EIP-8297
+# branch, and that replace is the entire change: the beaconchain builders derive the
+# execution genesis hash by calling core.Genesis.ToBlock(), and every binary-tree decision
+# lives inside geth's hashAlloc. Against upstream this tool parses "pbt": true, discards it
+# as an unknown field, and derives a merkle-patricia hash the execution layer will never
+# produce — so the beacon genesis embeds a block hash no EL has, the first
+# forkchoiceUpdated references an unknown parent, and the chain never starts.
+ARG ETH_BEACON_GENESIS_REPO=https://github.com/CPerezz/eth-beacon-genesis.git
+ARG ETH_BEACON_GENESIS_VERSION=pbt
+ARG ETH_BEACON_GENESIS_SHA=204b9f1ad1570cc9ea182af27e4042b5cb74e860
+RUN git clone -q ${ETH_BEACON_GENESIS_REPO} \
     && cd eth-beacon-genesis \
     && git checkout -q ${ETH_BEACON_GENESIS_VERSION} \
     && actual_sha=$(git rev-parse HEAD) \
