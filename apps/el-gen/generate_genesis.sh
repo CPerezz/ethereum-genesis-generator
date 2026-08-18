@@ -754,21 +754,17 @@ genesis_add_gloas() {
         "amsterdamTime": '"$amsterdam_time"'
     }'
 
-    # EIP-8297 partitioned binary tree, if requested. Deliberately inside the gloas block:
-    # the tree is only defined from Amsterdam onwards, and geth's CheckConfigForkOrder
-    # refuses "pbt": true when amsterdamTime is unset with "the binary tree requires
-    # Amsterdam, which is not scheduled".
+    # EIP-8297 partitioned binary tree, if requested. Deliberately inside the gloas
+    # block: the tree is only defined from Amsterdam onwards, and geth's fork-order check
+    # requires Amsterdam scheduled with binaryTrieTime >= amsterdamTime.
     #
-    # Both clients' keys are emitted, because they disagree on how to spell this AND on what
-    # kind of thing it is. Geth takes a boolean and treats the tree as a property of the
-    # chain, fixed from genesis, with no in-consensus MPT conversion. Besu takes an
-    # activation timestamp and registers a "binaryTrie" milestone, which implies a chain
-    # could switch mid-flight. They agree at genesis, which is all this devnet needs, and
-    # each ignores the other's key — so one genesis.json serves a mixed-EL network.
+    # One key, both clients. geth used to take a `"pbt": true` boolean and treat the tree
+    # as a property of the chain; it now takes this activation timestamp, the same one besu
+    # has always used. Emitting the old boolean is worse than emitting nothing: it decodes
+    # fork-less, so the chain comes up on the merkle-patricia trie and looks healthy.
     if [ "$PBT" = "true" ]; then
-        echo "Adding EIP-8297 partitioned binary tree (geth: pbt, besu: binaryTrieTime=$amsterdam_time)"
+        echo "Adding EIP-8297 partitioned binary tree (binaryTrieTime=$amsterdam_time)"
         genesis_add_json $tmp_dir/genesis.json '.config += {
-            "pbt": true,
             "binaryTrieTime": '"$amsterdam_time"'
         }'
     fi
