@@ -766,13 +766,23 @@ genesis_add_gloas() {
         # The activation defaults to Amsterdam itself: the tree from block
         # zero. PBT_OFFSET_SECONDS schedules it later instead, so an
         # EIP-8347 migration chain starts on the merkle-patricia trie with
-        # the fork ahead of it. The offset is relative to amsterdam_time,
-        # which keeps the config incapable of violating geth's fork-order
-        # check (binaryTrieTime >= amsterdamTime). Unset or 0 reproduces the
-        # from-genesis schedule byte for byte.
+        # the fork ahead of it. Unset or 0 reproduces the from-genesis
+        # schedule byte for byte.
         local pbt_time=$amsterdam_time
         if [ -n "${PBT_OFFSET_SECONDS:-}" ] && [ "${PBT_OFFSET_SECONDS:-0}" != "0" ]; then
-            pbt_time=$((amsterdam_time + PBT_OFFSET_SECONDS))
+            # The offset is measured from when Amsterdam actually starts on
+            # this chain. genesis_get_activation_time collapses epoch 0 to a
+            # literal 0 — the "active since genesis" convention — and
+            # 0 + offset would be a 1970 timestamp: active forever, no
+            # migration, and the chain comes up on the tree looking healthy.
+            # Measuring from the real genesis instant keeps the config
+            # incapable of violating geth's fork-order check either way
+            # (binaryTrieTime >= amsterdamTime holds for both bases).
+            local base=$amsterdam_time
+            if [ "$base" = "0" ]; then
+                base=$((GENESIS_TIMESTAMP + GENESIS_DELAY))
+            fi
+            pbt_time=$((base + PBT_OFFSET_SECONDS))
         fi
         echo "Adding EIP-8297 partitioned binary tree (binaryTrieTime=$pbt_time)"
         genesis_add_json $tmp_dir/genesis.json '.config += {
