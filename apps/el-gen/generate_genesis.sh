@@ -763,9 +763,20 @@ genesis_add_gloas() {
     # has always used. Emitting the old boolean is worse than emitting nothing: it decodes
     # fork-less, so the chain comes up on the merkle-patricia trie and looks healthy.
     if [ "$PBT" = "true" ]; then
-        echo "Adding EIP-8297 partitioned binary tree (binaryTrieTime=$amsterdam_time)"
+        # The activation defaults to Amsterdam itself: the tree from block
+        # zero. PBT_OFFSET_SECONDS schedules it later instead, so an
+        # EIP-8347 migration chain starts on the merkle-patricia trie with
+        # the fork ahead of it. The offset is relative to amsterdam_time,
+        # which keeps the config incapable of violating geth's fork-order
+        # check (binaryTrieTime >= amsterdamTime). Unset or 0 reproduces the
+        # from-genesis schedule byte for byte.
+        local pbt_time=$amsterdam_time
+        if [ -n "${PBT_OFFSET_SECONDS:-}" ] && [ "${PBT_OFFSET_SECONDS:-0}" != "0" ]; then
+            pbt_time=$((amsterdam_time + PBT_OFFSET_SECONDS))
+        fi
+        echo "Adding EIP-8297 partitioned binary tree (binaryTrieTime=$pbt_time)"
         genesis_add_json $tmp_dir/genesis.json '.config += {
-            "binaryTrieTime": '"$amsterdam_time"'
+            "binaryTrieTime": '"$pbt_time"'
         }'
     fi
 }
