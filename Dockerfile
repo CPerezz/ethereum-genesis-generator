@@ -9,7 +9,7 @@ WORKDIR /work
 # parent, and the chain never starts.
 ARG ETH_BEACON_GENESIS_REPO=https://github.com/CPerezz/eth-beacon-genesis.git
 ARG ETH_BEACON_GENESIS_VERSION=pbt
-ARG ETH_BEACON_GENESIS_SHA=ca55760a314be0f5caa85b13148137e0804cb9de
+ARG ETH_BEACON_GENESIS_SHA=282a2b43aacb4976ec91974d49a68b4a9c8ccb5d
 RUN git clone -q ${ETH_BEACON_GENESIS_REPO} \
     && cd eth-beacon-genesis \
     && git checkout -q ${ETH_BEACON_GENESIS_VERSION} \
