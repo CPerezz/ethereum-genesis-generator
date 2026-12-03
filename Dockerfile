@@ -8,8 +8,8 @@ WORKDIR /work
 # genesis embeds a block hash no EL has, the first forkchoiceUpdated references an unknown
 # parent, and the chain never starts.
 ARG ETH_BEACON_GENESIS_REPO=https://github.com/CPerezz/eth-beacon-genesis.git
-ARG ETH_BEACON_GENESIS_VERSION=pbt
-ARG ETH_BEACON_GENESIS_SHA=282a2b43aacb4976ec91974d49a68b4a9c8ccb5d
+ARG ETH_BEACON_GENESIS_VERSION=pbt-rebase
+ARG ETH_BEACON_GENESIS_SHA=c93e84019b225f09ad6281a99f334a6f9e729047
 RUN git clone -q ${ETH_BEACON_GENESIS_REPO} \
     && cd eth-beacon-genesis \
     && git checkout -q ${ETH_BEACON_GENESIS_VERSION} \
